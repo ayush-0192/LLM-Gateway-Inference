@@ -5,7 +5,7 @@ export function createModelFactory(): ModelRegistry {
 
   // dummy model registry
   registry.register({
-    id: "gemini-2.5-flash",
+    id: "gemini-3.5-flash-lite",
     provider: "gemini",
     capabilities: {
       streaming: true,
