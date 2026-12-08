@@ -1,4 +1,5 @@
 import { number } from "zod"
+import { PropmtOptions } from "../prompt/type.js";
 
 export type ProviderName = "gemini" | "openai"
 
@@ -13,6 +14,7 @@ export interface InferenceRequest {
     provider:ProviderName;
     model: string; 
     message: Message[];
+    prompt?: PropmtOptions;
     temperature?: number;
     maxOutputTokens?: number;
 }
