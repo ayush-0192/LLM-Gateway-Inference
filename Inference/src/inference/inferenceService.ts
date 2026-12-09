@@ -3,13 +3,15 @@ import { ModelRequestValidator } from "../core/modelRequestValidator.js";
 import { ProviderRegistry } from "../core/providerRegistery.js";
 import { InferenceRequest, InferenceResponse } from "../core/type.js";
 import { PromptManager } from "../prompt/promptManager.js";
+import { TokenCounterRegistry } from "../token/tokenCounterRegistry.js";
 
 export class InferenceService {
     private readonly vlaidator = new ModelRequestValidator();
     constructor(
         private readonly providers: ProviderRegistry,
         private readonly models: ModelRegistry,
-        private readonly promptManager: PromptManager
+        private readonly promptManager: PromptManager,
+        private readonly tokenCounterRegistry: TokenCounterRegistry
     ){}
 
     async generate(request: InferenceRequest): Promise<InferenceResponse> {
@@ -33,6 +35,16 @@ export class InferenceService {
                 ...request.message
             ]
         };
+
+        const tokenCounter = this.tokenCounterRegistry.get(request.provider);
+
+        const InputTokens = await tokenCounter.countTokens({
+            provider: request.provider,
+            model: request.model,
+            message: providerRequest.message
+        });
+
+        console.log(InputTokens);
 
         return provider.generate(providerRequest);
     }
