@@ -40,11 +40,11 @@ export class GeminiProvider implements LLMProvider  {
             content: response.text ?? "",
             provider: "gemini",
             model: request.model,
-            usage: {
-                inputTokens: response.usageMetadata?.promptTokenCount,
-                outputTokens: response.usageMetadata?.candidatesTokenCount,
-                totalTokens: response.usageMetadata?.totalTokenCount,
-            }   
+            usage: response.usageMetadata? {
+                inputToken: response.usageMetadata.promptTokenCount ?? 0,
+                outputToken: response.usageMetadata.candidatesTokenCount ?? 0,
+                totalTokens: response.usageMetadata.totalTokenCount ?? 0,
+            }  : undefined
         };
     }
 }

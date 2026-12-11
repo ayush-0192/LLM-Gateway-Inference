@@ -1,5 +1,6 @@
 import { number } from "zod"
 import { PropmtOptions } from "../prompt/type.js";
+import { TokenUsage } from "../token/type.js";
 
 export type ProviderName = "gemini" | "openai"
 
@@ -23,10 +24,6 @@ export interface InferenceResponse {
     content: string;
     provider: string;
     model: string;
-    usage?: {
-        inputTokens?: number;
-        outputTokens?: number;
-        totalTokens?: number;
-    }
+    usage?: TokenUsage
 
 }

@@ -4,6 +4,8 @@ import { ProviderRegistry } from "../core/providerRegistery.js";
 import { InferenceRequest, InferenceResponse } from "../core/type.js";
 import { PromptManager } from "../prompt/promptManager.js";
 import { TokenCounterRegistry } from "../token/tokenCounterRegistry.js";
+import { TokenCountingService } from "../token/tokenCountingService.js";
+import { compareTokenUsage } from "../token/usageComparison.js";
 
 export class InferenceService {
     private readonly vlaidator = new ModelRequestValidator();
@@ -11,7 +13,7 @@ export class InferenceService {
         private readonly providers: ProviderRegistry,
         private readonly models: ModelRegistry,
         private readonly promptManager: PromptManager,
-        private readonly tokenCounterRegistry: TokenCounterRegistry
+       private readonly tokenCountingService: TokenCountingService,
     ){}
 
     async generate(request: InferenceRequest): Promise<InferenceResponse> {
@@ -36,6 +38,7 @@ export class InferenceService {
             ]
         };
 
+        /*
         const tokenCounter = this.tokenCounterRegistry.get(request.provider);
 
         const InputTokens = await tokenCounter.countTokens({
@@ -43,10 +46,26 @@ export class InferenceService {
             model: request.model,
             message: providerRequest.message
         });
+        */
 
-        console.log(InputTokens);
+        const estimate = await this.tokenCountingService.count({
+            provider: request.provider,
+            model: request.model,
+            message: providerRequest.message
+        })
 
-        return provider.generate(providerRequest);
+        console.log(estimate);
+
+        const response =  provider.generate(providerRequest);
+
+        const actualUsage = (await response).usage;
+
+        const comparison = actualUsage
+                            ? compareTokenUsage(estimate, actualUsage)
+                            : undefined;
+        console.log(comparison);
+
+        return response;
     }
     
 }

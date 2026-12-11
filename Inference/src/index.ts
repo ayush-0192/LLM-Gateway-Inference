@@ -5,6 +5,7 @@ import { createApp } from "./app.js";
 import { createPromptManager } from "./inference/promptFactory.js";
 import { createTokenCounterRegistry } from "./inference/tokenCounterFactory.js";
 import { geminiClient } from "./config/geminiClient.js";
+import { TokenCountingService } from "./token/tokenCountingService.js";
 
 
 // temp wiring modela and provider factory later move to type di
@@ -12,6 +13,8 @@ const providerRegistry = createProviderFactory();
 const modelRegistry = createModelFactory();
 const promptManager = createPromptManager();
 const tokenCounterRegistry = createTokenCounterRegistry(geminiClient);
+const tokenCountingService = new TokenCountingService(tokenCounterRegistry);
+
 
 
 
@@ -19,7 +22,7 @@ export const inferenceService = new InferenceService(
   providerRegistry,
   modelRegistry,
   promptManager,
-  tokenCounterRegistry,
+  tokenCountingService
 );
 
 const app = createApp(inferenceService);
