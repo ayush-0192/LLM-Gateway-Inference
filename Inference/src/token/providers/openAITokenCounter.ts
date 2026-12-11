@@ -1,10 +1,10 @@
 import { encoding_for_model, Tiktoken, TiktokenModel } from "tiktoken";
 import { TokenCounter } from "../tokenCounter.js";
-import { TokenCountRequest } from "../type.js";
+import { TokenCountRequest, TokenCountResult } from "../type.js";
 
 export class OpenAITokenCounter implements TokenCounter {
     
-    async countTokens(request: TokenCountRequest): Promise<number> {
+    async countTokens(request: TokenCountRequest): Promise<TokenCountResult> {
         
         const encoding = encoding_for_model(request.model as TiktokenModel);
 
@@ -24,7 +24,13 @@ export class OpenAITokenCounter implements TokenCounter {
             }
             totalTokens+=3;
             
-            return totalTokens;
+           return {
+            provider: request.provider,
+            model: request.model,
+            inputToken: totalTokens,
+            source: "local_tokenizer",
+            isApproximate: true,
+           }
         } finally {
             encoding.free();
         }

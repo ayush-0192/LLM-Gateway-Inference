@@ -1,5 +1,5 @@
-import { TokenCountRequest } from "./type.js";
+import { TokenCountRequest, TokenCountResult } from "./type.js";
 
 export interface TokenCounter{
-    countTokens(request: TokenCountRequest): Promise<number>;
+    countTokens(request: TokenCountRequest): Promise<TokenCountResult>;
 }

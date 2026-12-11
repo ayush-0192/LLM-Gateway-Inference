@@ -1,11 +1,11 @@
 import { GoogleGenAI } from "@google/genai";
 import { TokenCounter } from "../tokenCounter.js";
-import { TokenCountRequest } from "../type.js";
+import { TokenCountRequest, TokenCountResult } from "../type.js";
 
 export class GeminiTokenCounter implements TokenCounter {
     constructor(private readonly client: GoogleGenAI) {};
 
-    async countTokens(request: TokenCountRequest): Promise<number> {
+    async countTokens(request: TokenCountRequest): Promise<TokenCountResult> {
 
         // extract system instruction
         const systemInstructions = request.message
@@ -45,6 +45,13 @@ export class GeminiTokenCounter implements TokenCounter {
             throw new Error("Gemini did not return a token count");
         }
 
-        return response.totalTokens;
+        //return response.totalTokens;
+        return {
+            provider: request.provider,
+            model: request.model,
+            inputToken: response.totalTokens,
+            source: "provider_api",
+            isApproximate: false
+        };
     }
 }
