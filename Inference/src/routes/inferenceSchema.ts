@@ -8,6 +8,13 @@ export const inferenceSchema = z.object({
             content: z.string().min(1)
         })
     ).min(1),
+
+    prompt: z.object({
+        name: z.string().min(1),
+        version: z.number().int().positive().optional(),
+        variables: z.record(z.string(), z.string()).optional()
+    }).optional(),
+
     temperature: z.number().min(0).max(2).optional(),
     maxOutputTokens: z.number().int().positive().optional()
 })
